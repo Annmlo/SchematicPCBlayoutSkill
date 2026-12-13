@@ -1,0 +1,2 @@
+# SchematicPCBlayoutSkill
+Schematic_PCBlayout_Skill,用于原理图和PCB的skill
