@@ -1,0 +1,144 @@
+[
+  {
+    "name": "hardware-design",
+    "title": "硬件设计总控",
+    "description": "按任务组织低速板原理图、PCB、复核与交付。单项任务只进入对应阶段。",
+    "path": "hardware-design/SKILL.md"
+  },
+  {
+    "name": "jlc-eda-rules",
+    "title": "嘉立创 EDA 执行前检",
+    "description": "读取工程规则和确认目标文档",
+    "path": "jlc-eda-rules/SKILL.md"
+  },
+  {
+    "name": "datasheet-analysis",
+    "title": "把手册变成连接表",
+    "description": "从准确订货号及封装提取原理图和 PCB 约束，检查库件。",
+    "path": "datasheet-analysis/SKILL.md"
+  },
+  {
+    "name": "schematic-design",
+    "title": "原理图设计",
+    "description": "从需求或参考图建立低速板原理图，完成连接和验收。",
+    "path": "schematic-design/SKILL.md"
+  },
+  {
+    "name": "schematic-drawing",
+    "title": "原理图逐块绘制",
+    "description": "在 EDA 中放置符号、连线、标注和检查图面可读性。",
+    "path": "schematic-drawing/SKILL.md"
+  },
+  {
+    "name": "schematic-review",
+    "title": "原理图复核",
+    "description": "检查 ERC、引脚网络、库件、复刻差异与可读性。",
+    "path": "schematic-review/SKILL.md"
+  },
+  {
+    "name": "pcb-design",
+    "title": "低速 PCB 执行顺序",
+    "description": "将已核对的网表转成双层或四层低速 PCB，逐网布线并验收。",
+    "path": "pcb-design/SKILL.md"
+  },
+  {
+    "name": "pcb-placement",
+    "title": "布局与移动顺序",
+    "description": "按机械和电流回路安排器件并验证位置。",
+    "path": "pcb-placement/SKILL.md"
+  },
+  {
+    "name": "pcb-routing",
+    "title": "逐网布线与几何检查",
+    "description": "处理低速板线段、焊盘出线、转角、过孔与板边。",
+    "path": "pcb-routing/SKILL.md"
+  },
+  {
+    "name": "pcb-mechanical-clearance",
+    "title": "机械干涉与板边",
+    "description": "检查板框、开槽、元件重叠、外壳、装配动作和工具通道。",
+    "path": "pcb-mechanical-clearance/SKILL.md"
+  },
+  {
+    "name": "pcb-power-routing",
+    "title": "电源布线",
+    "description": "检查供电和回流的压降、换层、局部瓶颈及开关回路。",
+    "path": "pcb-power-routing/SKILL.md"
+  },
+  {
+    "name": "pcb-ground-return",
+    "title": "接地与覆铜",
+    "description": "沿每条关键路径检查回流连续性及重新覆铜的影响。",
+    "path": "pcb-ground-return/SKILL.md"
+  },
+  {
+    "name": "pcb-differential-length",
+    "title": "低速线对与长度约束",
+    "description": "判断低速差分、等长和阻抗约束是否适用并记录测量。",
+    "path": "pcb-differential-length/SKILL.md"
+  },
+  {
+    "name": "low-speed-interface",
+    "title": "低速外围连接",
+    "description": "核对 GPIO、UART、I²C、低速 SPI、CAN、RS485 和 ADC 外围。",
+    "path": "low-speed-interface/SKILL.md"
+  },
+  {
+    "name": "power-design",
+    "title": "低压电源设计与计算",
+    "description": "选择 LDO、Buck、Boost 或非反相 Buck-Boost，整理计算、仿真和布局依据。",
+    "path": "power-design/SKILL.md"
+  },
+  {
+    "name": "spice-simulation",
+    "title": "仿真与验证",
+    "description": "设计低压电路的 SPICE 工况和结果判据，区分模型、计算与实测。",
+    "path": "spice-simulation/SKILL.md"
+  },
+  {
+    "name": "pcb-revision-release",
+    "title": "改版、制板与首板验收",
+    "description": "低速板改版、替料降本、旧板修线、制板与贴片资料交付、首板验收。跟踪改变的针网和铜形，核对装配、固件和实测证据。",
+    "path": "pcb-revision-release/SKILL.md"
+  },
+  {
+    "name": "hardware-design-review",
+    "title": "联合验收与交付",
+    "description": "复核电路、PCB、装配、生产文件和未验证事项。",
+    "path": "hardware-design-review/SKILL.md"
+  },
+  {
+    "name": "mcu-minimum-system",
+    "title": "已有 MCU 最小系统",
+    "path": "../000_JLC/MCU-Layout-Skills/mcu-minimum-system/SKILL.md"
+  },
+  {
+    "name": "mcu-layout-basics",
+    "title": "已有 MCU 布局基础",
+    "path": "../000_JLC/MCU-Layout-Skills/mcu-layout-basics/SKILL.md"
+  },
+  {
+    "name": "buckboost-layout",
+    "title": "Buck、Boost、四开关原理图与功率布板",
+    "path": "buckboost-layout/SKILL.md",
+    "description": "从零画低压 Buck、Boost、四开关非反相 Buck-Boost 的原理图和 PCB，处理桥臂摆放、功率铜宽、换层、并管、回流与散热。也用于修改已有功率级。"
+  },
+  {
+    "name": "power-controller",
+    "title": "电源控制器、驱动和采样设计",
+    "path": "power-controller/SKILL.md",
+    "description": "画开关电源控制器、MCU 数字电源控制板和半桥驱动的原理图及 PCB，连接 PWM、自举、栅极、采样、反馈、保护与调试接口。"
+  },
+  {
+    "name": "stm32-schematic",
+    "title": "STM32 原理图与引脚分配",
+    "description": "从需求绘制 STM32 低速控制板、核心板或载板的原理图，分配物理脚、处理电源域、时钟、启动、下载及外设冲突，交接 PCB。",
+    "path": "stm32-schematic/SKILL.md"
+  },
+  {
+    "name": "stm32-layout",
+    "title": "STM32 摆件、扇出、过孔与铺铜",
+    "description": "按 STM32 LQFP48、LQFP64 或核心板实际焊盘摆件，逐脚手工出线、错位打孔、分配电源与覆铜，处理双层板拥堵和低速接口回流。",
+    "path": "stm32-layout/SKILL.md"
+  }
+]
