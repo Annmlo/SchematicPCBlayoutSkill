@@ -1,8 +1,8 @@
 # SchematicPCBlayoutSkill
 
-[`LicenseRef-Annmlo-NoResale-1.0`](LICENSE) · [`v1.1.0`](CHANGELOG.md) · [Annmlo](https://github.com/Annmlo)
+[`LicenseRef-Annmlo-NoResale-1.0`](LICENSE) · [`v1.1.1`](CHANGELOG.md) · [Annmlo](https://github.com/Annmlo)
 
-用于嘉立创 EDA 专业版的原理图绘制、复核与低速 PCB 设计 Skill。把工程中的画法拆成可执行的步骤，让下一次设计有可参考的版式、端点表和验收记录。
+用于嘉立创 EDA 专业版的原理图绘制、复核与 PCB 设计 Skill。把工程中的画法拆成可执行的步骤，让下一次设计有可参考的版式、端点表和验收记录。
 
 [从这里开始](08_Skills/原理图统一执行.md) · [全部 Skill](08_Skills/SKILL_INDEX.md) · [更新记录](CHANGELOG.md) · [版本核验](provenance/README.md)
 
@@ -12,7 +12,8 @@
 
 |想做什么|从哪里开始|
 |---|---|
-|设计低速板|[硬件设计总控](08_Skills/hardware-design/SKILL.md)与[工程执行约定](08_Skills/执行约定.md)|
+|设计 PCB|[硬件设计总控](08_Skills/hardware-design/SKILL.md)与[工程执行约定](08_Skills/执行约定.md)|
+|核对高速接口、存储器与差分线|[高速互连逐组执行](08_Skills/pcb-differential-length/SKILL.md#高速互连逐组执行)|
 |画一张原理图|[统一执行](08_Skills/原理图统一执行.md)、[图幅和分页](08_Skills/schematic-drawing/references/图幅与分页.md)、[逐步落图](08_Skills/schematic-drawing/references/逐步落图.md)|
 |画 STM32 最小系统|[引脚分配](08_Skills/stm32-schematic/SKILL.md)、[初排到成图](08_Skills/jlc-drawing-replay/references/从初排到成图.md)、[针位与标签复查](08_Skills/schematic-review/references/排针与标签复查.md)|
 |布局、布线及复核|[摆件](08_Skills/pcb-placement/SKILL.md)、[手工布线](08_Skills/pcb-routing/SKILL.md)、[回流](08_Skills/pcb-ground-return/SKILL.md)、[工程审查](08_Skills/hardware-design-review/SKILL.md)|

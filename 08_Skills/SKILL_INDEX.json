@@ -2,7 +2,7 @@
   {
     "name": "hardware-design",
     "title": "硬件设计总控",
-    "description": "按任务组织低速板原理图、PCB、复核与交付。单项任务只进入对应阶段。",
+    "description": "按任务组织原理图、PCB、复核与交付。单项任务只进入对应阶段。",
     "path": "hardware-design/SKILL.md"
   },
   {
@@ -43,8 +43,8 @@
   },
   {
     "name": "pcb-design",
-    "title": "低速 PCB 执行顺序",
-    "description": "将已核对的网表转成双层或四层低速 PCB，逐网布线并验收。",
+    "title": "PCB 执行顺序",
+    "description": "按已核对的网表和叠层完成 PCB 设计，逐网布线并验收。",
     "path": "pcb-design/SKILL.md"
   },
   {
@@ -56,7 +56,7 @@
   {
     "name": "pcb-routing",
     "title": "逐网布线与几何检查",
-    "description": "处理低速板线段、焊盘出线、转角、过孔与板边。",
+    "description": "处理PCB 线段、焊盘出线、转角、过孔与板边。",
     "path": "pcb-routing/SKILL.md"
   },
   {
@@ -79,15 +79,15 @@
   },
   {
     "name": "pcb-differential-length",
-    "title": "低速线对与长度约束",
-    "description": "判断低速差分、等长和阻抗约束是否适用并记录测量。",
+    "title": "高速互连、线对与长度约束",
+    "description": "核对高速互连的叠层、参考面、阻抗、差分、长度和时序预算，记录测量与缺项。",
     "path": "pcb-differential-length/SKILL.md"
   },
   {
-    "name": "low-speed-interface",
-    "title": "低速外围连接",
-    "description": "核对 GPIO、UART、I²C、低速 SPI、CAN、RS485 和 ADC 外围。",
-    "path": "low-speed-interface/SKILL.md"
+    "name": "peripheral-interface",
+    "title": "外围连接",
+    "description": "核对 GPIO、UART、I²C、SPI、CAN、RS485 和 ADC 外围。",
+    "path": "peripheral-interface/SKILL.md"
   },
   {
     "name": "power-design",
@@ -104,7 +104,7 @@
   {
     "name": "pcb-revision-release",
     "title": "改版、制板与首板验收",
-    "description": "低速板改版、替料降本、旧板修线、制板与贴片资料交付、首板验收。跟踪改变的针网和铜形，核对装配、固件和实测证据。",
+    "description": "PCB 改版、替料降本、旧板修线、制板与贴片资料交付、首板验收。跟踪改变的针网和铜形，核对装配、固件和实测证据。",
     "path": "pcb-revision-release/SKILL.md"
   },
   {
@@ -146,7 +146,7 @@
   {
     "name": "stm32-layout",
     "title": "STM32 摆件、扇出、过孔与铺铜",
-    "description": "按 STM32 LQFP48、LQFP64 或核心板实际焊盘摆件，逐脚手工出线、错位打孔、分配电源与覆铜，处理双层板拥堵和低速接口回流。",
+    "description": "按 STM32 LQFP48、LQFP64 或核心板实际焊盘摆件，逐脚手工出线、错位打孔、分配电源与覆铜，处理双层板拥堵和接口回流。",
     "path": "stm32-layout/SKILL.md"
   }
 ]

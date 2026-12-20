@@ -1,6 +1,6 @@
 ---
 name: pcb-revision-release
-description: 低速板改版、替料降本、旧板修线、制板与贴片资料交付、首板验收。跟踪改变的针网和铜形，核对装配、固件和实测证据。
+description: PCB 改版、替料降本、旧板修线、制板与贴片资料交付、首板验收。跟踪改变的针网和铜形，核对装配、固件和实测证据。
 ---
 
 # 改版、制板与首板验收
@@ -22,7 +22,7 @@ description: 低速板改版、替料降本、旧板修线、制板与贴片资�
 |---|---|---|
 |同板替料、降本或改装配|查[替料与制造交付](references/替料与制造交付.md)第 1 节。先核实物脚和既有焊盘|需飞线、改铜或更新固件时，单列所需改动，不声称直接替换|
 |电源、负载或上电状态变化，或交厂前缺适用于本版的共享上游预算|重算[整板供电预算](../power-design/references/整板供电预算.md)，回到[电源布线](../pcb-power-routing/SKILL.md)核每段|能力不足退回架构或选型，缺关键工况不得通过|
-|改核心、连接器、启动脚或实装状态|按需复核[空白板首烧](../schematic-design/references/空白板首烧与恢复.md)和[线束映射](../low-speed-interface/references/线束逐针核对.md)，执行[原理图复核](../schematic-review/SKILL.md)|实装路径断开、反序、死锁或未证实的关键脚不得放行|
+|改核心、连接器、启动脚或实装状态|按需复核[空白板首烧](../schematic-design/references/空白板首烧与恢复.md)和[线束映射](../peripheral-interface/references/线束逐针核对.md)，执行[原理图复核](../schematic-review/SKILL.md)|实装路径断开、反序、死锁或未证实的关键脚不得放行|
 |整理走线、打孔、铺铜|按[逐段修线](../pcb-routing/references/逐段修线与回流复查.md)做前后对照。手工逐网，不启动自动布线|不接受以回流、散热或净距退化换取更少拐角的方案|
 |打样、制造包或试产|执行[联合验收](../hardware-design-review/SKILL.md)和[制造交付](references/替料与制造交付.md)第 2 至 4 节|源和文件不一致，或相关必需项 FAIL、UNKNOWN，暂停该阶段签收|
 

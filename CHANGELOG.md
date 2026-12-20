@@ -2,6 +2,12 @@
 
 已发布的版本保留对应 Git 记录。新增版本写在最前面。历史上没有标签的两次更新按提交标识列出。
 
+## [1.1.1] — 2026-12-20
+
+- 取消对整板速度的限制。新增高速互连分组、参考面、阻抗和时序核验步骤，补充 RK3576 的 DDR PHY 与 LPDDR5 跨页追踪示例。
+- 外围接口入口改为 [peripheral-interface](08_Skills/peripheral-interface/SKILL.md)。旧版调用方请更新目录名和 Skill 名。
+- 保留具体样板和晶振的速度说明。样板经验与目标板实测结果分别记录。
+
 ## [1.1.0] — 2026-12-20
 
 ### 新增
@@ -29,10 +35,12 @@
 
 ## [2026-12-14](https://github.com/Annmlo/SchematicPCBlayoutSkill/commit/d23abc2d8f6e8f285b87fc410d8aa5f927030a08)
 
-改用 `08_Skills` 源码目录维护低速原理图与 PCB 设计 Skill，移除旧压缩包。
+改用 `08_Skills` 源码目录维护原理图与 PCB 设计 Skill，移除旧压缩包。
 
 ## [V1.0](https://github.com/Annmlo/SchematicPCBlayoutSkill/commit/ec6e787) — 2026-12-13
 
 首次以压缩包形式提交 Skill。
 
 [1.1.0]: https://github.com/Annmlo/SchematicPCBlayoutSkill/compare/d23abc2d8f6e8f285b87fc410d8aa5f927030a08...v1.1.0
+
+[1.1.1]: https://github.com/Annmlo/SchematicPCBlayoutSkill/compare/v1.1.0...v1.1.1

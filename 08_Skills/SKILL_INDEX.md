@@ -1,4 +1,4 @@
-# 低速硬件设计 Skill · 统一画法版
+# 硬件设计 Skill · 统一画法版
 
 公开版先看[运行条件与资料范围](../DATA.md)。标有“本地资料”的步骤依赖使用者自己的工程库。许可见 [`LicenseRef-Annmlo-NoResale-1.0`](../LICENSE)。
 
@@ -37,14 +37,14 @@
 |[schematic-design](schematic-design/SKILL.md)|原理图设计|
 |[schematic-drawing](schematic-drawing/SKILL.md)|原理图逐块绘制|
 |[schematic-review](schematic-review/SKILL.md)|原理图复核|
-|[pcb-design](pcb-design/SKILL.md)|低速 PCB 执行顺序|
+|[pcb-design](pcb-design/SKILL.md)|PCB 执行顺序|
 |[pcb-placement](pcb-placement/SKILL.md)|布局与移动顺序|
 |[pcb-routing](pcb-routing/SKILL.md)|逐网布线与几何检查|
 |[pcb-mechanical-clearance](pcb-mechanical-clearance/SKILL.md)|机械干涉与板边|
 |[pcb-power-routing](pcb-power-routing/SKILL.md)|电源布线|
 |[pcb-ground-return](pcb-ground-return/SKILL.md)|接地与覆铜|
-|[pcb-differential-length](pcb-differential-length/SKILL.md)|低速线对与长度约束|
-|[low-speed-interface](low-speed-interface/SKILL.md)|低速外围连接|
+|[pcb-differential-length](pcb-differential-length/SKILL.md)|高速互连、线对与长度约束|
+|[peripheral-interface](peripheral-interface/SKILL.md)|外围连接|
 |[buckboost-layout](buckboost-layout/SKILL.md)|Buck、Boost、四开关原理图与功率布板|
 |[power-controller](power-controller/SKILL.md)|控制器、驱动、自举、反馈和采样|
 |[power-design](power-design/SKILL.md)|低压电源设计与计算|
@@ -56,4 +56,4 @@
 |[mcu-minimum-system](../000_JLC/MCU-Layout-Skills/mcu-minimum-system/SKILL.md)|已有 MCU 最小系统|
 |[mcu-layout-basics](../000_JLC/MCU-Layout-Skills/mcu-layout-basics/SKILL.md)|已有 MCU 布局基础|
 
-本版以项目路径调用，未安装到全局。暂不含高速设计。专用芯片选型库、不同拓扑深度补偿设计、EDA 全流程实机验证和实板测试尚未完成。
+本版以项目路径调用，未安装到全局。涉及高速接口时先读[高速互连核验](pcb-differential-length/SKILL.md#高速互连逐组执行)。专用芯片选型库、不同拓扑深度补偿设计、EDA 全流程实机验证和实板测试尚未完成。
