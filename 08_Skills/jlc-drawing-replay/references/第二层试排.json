@@ -1,0 +1,16 @@
+{
+  "inner": [10, -815, 1160, -10],
+  "reserve": [[458, -190, 1160, -10]],
+  "grid": 5, "gap": 15, "margin": 20,
+  "rows": [
+    [
+      {"name":"传感输入","content":[215,220],"labelWidth":170,"padding":[20,45,25,25]},
+      {"name":"前端与反馈","content":[395,220],"labelWidth":255,"padding":[35,45,35,25]},
+      {"name":"采样输出","content":[225,220],"labelWidth":280,"padding":[25,45,25,25]}
+    ],
+    [
+      {"name":"供电与保护","content":[300,285],"labelWidth":245,"padding":[25,45,25,20]},
+      {"name":"调试接口","content":[195,115],"labelWidth":225,"padding":[20,45,20,20]}
+    ]
+  ]
+}

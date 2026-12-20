@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:;style-src 'unsafe-inline'">
+<title>PCB 空间规划 · 样板对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b3441;background:#edf1f2;font:14px/1.6 'Microsoft YaHei',sans-serif}header,nav,aside,.row,footer{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{background:#122e39;color:white;justify-content:space-between;padding:13px 22px}header span{color:#9cd2d2;font-size:13px;margin-left:15px}b{font-size:19px}main{padding:14px 20px}button,select,input{font:inherit;color:inherit;outline-color:#138880;accent-color:#14786b}button,select,input[type=search]{min-width:0;border:1px solid #cad7db;background:white;padding:5px 9px;border-radius:6px}button,select,label{cursor:pointer}button:hover,button.on{background:#d7f4eb;color:#18554c;border-color:#46a692}header button{border-color:#44606d;background:#1d414f;color:#fffcf7;font-size:13px}#pr{flex:1;max-width:50vw}#pg{max-width:26vw}a{color:#087267;text-underline-offset:4px}section{margin:12px 0 9px;background:white;border:1px solid #d1dcdf;border-radius:9px;overflow:hidden}aside,.row{padding:9px 12px;border-bottom:1px solid #dde4e7}aside{gap:12px;font-size:13px}#info{flex:1;font-weight:bold}#title{font-weight:bold;color:#106957}#stage{height:calc(100vh - 337px);min-height:390px;overflow:auto;background:#f8fafb}svg{display:block;background:#f8fafb}svg [data-s]{cursor:crosshair}svg [data-s]:hover{stroke:#d13632;stroke-width:3px}#read{background:#173c4a;color:#e0f6f0;padding:7px 14px;min-height:39px;word-break:break-all}#zone{max-width:190px}#word{width:156px}footer{justify-content:space-between}small{color:#4c6370;font-size:13px}i{font-style:normal;font-weight:bold}#num{width:132px}.top{color:#087d75}.bot{color:#8a59b3}.hole{color:#955214}.reg{color:#b14546}#count{color:#b74322} @media(max-width:950px){main{padding:6px}#pr{flex-basis:72%;max-width:98vw}#pg{max-width:70vw}#stage{height:54vh}}
+</style>
+<header><b>PCB 空间规划<span>第三层　/　板面与功能对照</span></b>
+<nav><button data-go="4/B02">004 多版本</button><button data-go="171">171 按键</button><button data-go="6">006 双面</button><button data-go="20005">20005 分区</button><button data-go="20001/B04">反例</button></nav></header>
+<main><nav><select id="cat" aria-label="类别"></select><input type="search" id="num" placeholder="编号或工程名"><select id="pr" aria-label="工程"></select><select id="pg" aria-label="板"></select><a id="card">逐板卡</a></nav>
+<section><div class="row"><span id="title"></span><span id="info"></span><span id="count"></span><select id="zone" aria-label="按图纸框行"></select><input type="search" id="word" placeholder="位号或完整网名"></div>
+<aside><label class="top"><input id="t" type="checkbox" checked>顶面</label><label class="bot"><input id="b" type="checkbox" checked>底面</label><label class="hole"><input id="h" type="checkbox" checked>钻孔与孔槽候选</label><label class="reg"><input id="r" type="checkbox">区域</label><label><input id="l" type="checkbox" checked>位号</label><label><input id="all" type="checkbox">含板外</label><label><input id="flip" type="checkbox">左右翻看</label><span style="flex:1" id="view"></span><button id="minus">−</button><button id="reset">复位</button><button id="plus">＋</button></aside>
+<div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" aria-label="板面几何示意"></svg></div>
+<div id="read"></div></section>
+<footer><strong id="tip"></strong><a href="分组比较.md">查看同框与跨框距离</a></footer>
+<small>所有点按同一顶视坐标标注，单位 mil。蓝绿和紫色矩形是库图形与焊盘的包围投影，红色轮廓是区域记录。橙色图形须回原图核用途。高亮只表示对象集合，未绘制线路或壳体。悬停读原行，点击锁定，再点解除。</small></main>
+<script>
+'use strict';
+const menu=/*data*/[], $=i=>document.getElementById(i),svg=$('svg'),stage=$('stage'),opt=(s,v)=>new Option(s,v);
+let boards=[],no,want,z=1,locked=false;
+function options(){
+ let x=$('num').value.trim().toLowerCase(),c=$('cat').value;
+ $('pr').replaceChildren(...menu.filter(([n,g,name])=>(!c||g===c)&&(!x||(String(n).padStart(3,'0')+' '+name).toLowerCase().includes(x))).map(([n,g,name,t])=>opt(String(n).padStart(3,'0')+'　'+name+'　· '+t+' 板',n)));
+}
+function choose(s){
+ let [k,p]=String(s||'171').split('/');$('cat').value='';$('num').value='';options();
+ if(menu.some(v=>v[0]===+k))$('pr').value=+k;load(p)
+}
+function load(p){
+ no=+$('pr').value;want=p;boards=[];svg.replaceChildren();$('pg').replaceChildren();$('zone').replaceChildren();
+ $('card').removeAttribute('href');for(let i of ['read','count','title','tip','view'])$(i).textContent='';
+ let entry=menu.find(x=>x[0]===no);if(!entry){$('info').textContent='未找到工程';return}
+ $('card').href=entry[4];$('info').textContent='正在读本地资料';
+ let e=document.createElement('script');e.src='图册数据/'+String(no).padStart(3,'0')+'.js';e.charset='utf-8';e.onload=()=>e.remove();e.onerror=()=>{$('info').textContent='请检查同目录中的图册数据文件'};document.head.append(e)
+}
+window.loadPCB=([n,a])=>{
+ if(n!==no)return;boards=a;$('pg').replaceChildren(...a.map(x=>opt(x.code+'　'+(x.title||''),x.code)));
+ if(a.some(x=>x.code===want))$('pg').value=want;switchBoard();
+}
+function switchBoard(){
+ let a=boards[$('pg').selectedIndex];if(!a){$('info').textContent='无 PCB 文档';return}
+ $('zone').replaceChildren(opt('按原图分区高亮',''),...a.groups.map(([p,l,ids],i)=>opt(p+' 框 '+l+' · '+ids.length+' 件',i)));
+ $('word').value='';$('all').checked=$('flip').checked=false;$('t').checked=$('b').checked=true;z=1;stage.scrollTo(0,0);draw();
+}
+function resize(){svg.style.height=svg.style.width=(100*z)+'%';$('view').textContent=($('flip').checked?'翻面观察 · 坐标不变':'顶视 · Y↑')+'　'+Math.round(z*100)+'%'}
+function draw(){
+ let a=boards[$('pg').selectedIndex];if(!a)return;svg.replaceChildren();locked=false;resize();
+ const fmt=x=>Array.isArray(x)?x.map(fmt).join(', '):typeof x==='number'?+x.toFixed(3):x,ax=$('flip').checked?-1:1;
+ let key=$('word').value.trim(),group=$('zone').value,chosen=new Set(group!==''?a.groups[+group][2]:[]);
+ if(key){for(let [name,ids]of a.nets)if(name===key)ids.forEach(i=>chosen.add(i));for(let [i,ref]of a.parts)if(i===key||String(ref).toUpperCase()===key.toUpperCase())chosen.add(i)}
+ let search=group!==''||key!=='',v=a.bounds?[...a.bounds]:[Infinity,Infinity,-Infinity,-Infinity];
+ function cover(x,y){v=[Math.min(v[0],x),Math.min(v[1],y),Math.max(v[2],x),Math.max(v[3],y)]}
+ if(!a.bounds||$('all').checked)for(let [i,ref,l,x,y,r]of a.parts){cover(x,y);if(r){cover(r[0],r[1]);cover(r[2],r[3])}}
+ if(!Number.isFinite(v[0]))v=[0,0,100,100];
+ let [x0,y0,x1,y1]=v,D=Math.max(50,x1-x0,y1-y0),m=.04*D;
+ svg.setAttribute('viewBox',[ax===1?x0-m:-x1-m,-y1-m,x1-x0+2*m,y1-y0+2*m].join(' '));
+ let tree=document.createDocumentFragment();
+ function node(tag,attrs,info,text){
+  let e=document.createElementNS(svg.namespaceURI,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);if(info)e.dataset.s=info;
+  if(text!==undefined)e.textContent=text;tree.append(e);return e
+ }
+ function path(p){return 'M'+p.map(([x,y])=>ax*x+','+(-y)).join('L')}
+ if(a.rings.length)node('path',{d:a.rings.map(p=>path(p)+'Z').join(' '),'fill-rule':'evenodd',fill:'#e3edea',stroke:'#274755','stroke-width':.002*D});
+ for(let line of a.loose)node('path',{d:path(line),stroke:'#b05e19','stroke-width':.002*D,fill:'none'});
+ function region(list,color,tag){
+  for(let [line,parent,layer,scope,p]of list)if(p.length)node('path',{d:path(p),stroke:color,fill:color+'22','stroke-width':D*.00095},tag+'　行 '+line+'　层 '+layer+'　'+(scope||[]).join(' / ')+'　'+(parent||'板级'));
+ }
+ if($('r').checked)region(a.keep,'#bf4a50','区域');
+ let visible=0,labels=[];
+ for(let [i,ref,l,x,y,r,k,lock,name]of a.parts){
+  if(!$(l===2?'b':'t').checked)continue;
+  let high=chosen.has(i);if(high)visible++;
+  let color=high?'#d64811':l===2?'#7846a5':'#007b70',info=(ref||'无位号')+'　'+(l===2?'底':'顶')+'　行 '+k+'　'+i+'　('+fmt([x,y])+')　'+(name||'库未定')+(lock?'　锁定':'');
+  let alpha=search&&!high?.2:1;
+  if(r)node('rect',{x:ax===1?r[0]:-r[2],y:-r[3],width:r[2]-r[0],height:r[3]-r[1],stroke:color,'stroke-width':D*(high?.0023:.00085),fill:color+(high?'70':'27'),opacity:alpha},info);
+  node('circle',{cx:ax*x,cy:-y,r:D*(high?.0039:.00165),fill:color,opacity:alpha},info);
+  if(ref&&(high||($('l').checked&&!search)))labels.push(node('text',{x:ax*x,y:-y-D*.003,'text-anchor':'middle','font-size':D*(high?.016:Math.min(.012,Math.max(.004,1/Math.sqrt(a.parts.length+1)*.077))),fill:color,'font-weight':650},info,ref))
+ }
+ if($('h').checked){
+  region(a.marks,'#ba6c25','孔槽候选');
+  for(let [k,x,y,w,h,i]of a.holes)node('ellipse',{cx:ax*x,cy:-y,rx:(w||3)*.5,ry:(h||w||3)*.5,fill:'#fff9ee',stroke:'#a5692c','stroke-width':D*.0008},'焊盘钻孔　行 '+k+'　'+(i||'自由焊盘')+'　中心 '+fmt([x,y])+'　尺寸 '+fmt([w,h]));
+ }
+ for(let e of labels){e.setAttribute('stroke','#fff');e.setAttribute('paint-order','stroke');e.setAttribute('stroke-width',D*.0013);tree.append(e)}
+ svg.append(tree);
+ $('title').textContent=a.code+' · '+(a.size?a.size.map(fmt).join(' × ')+' mm':'外形待核');
+ $('info').textContent=a.mode+'　顶 '+a.stats.top+' / 底 '+a.stats.bottom+'　钻孔 '+a.holes.length+'　区域 '+a.stats.regions;
+ $('count').textContent=search?'可见 '+visible+' / 命中 '+chosen.size:'';
+ $('read').textContent='悬停查对象与原行　·　按原图框号或输入位号、网名，观察它们在两面的位置。';
+ $('tip').textContent=(a.mode!=='EXACT_JOIN'?'轮廓有待核项，请勿用矩形替代。':a.stats.outside?'框外有 '+a.stats.outside+' 个锚点，请打开「含板外」。':a.groups.length?'可查 '+a.groups.length+' 个框，'+a.stats.mixedZones+' 个同时有顶底面实例。':'无可映射框，先以机械接口和有证据的网络为起点。')+'　'+(a.stats.panel?'注意拼板。':'')
+}
+function mag(r){let x=(stage.scrollLeft+stage.clientWidth/2)/z,y=(stage.scrollTop+stage.clientHeight/2)/z;z=Math.max(1,Math.min(z*r,18));resize();stage.scrollTo(z*x-stage.clientWidth/2,z*y-stage.clientHeight/2)}
+$('cat').add(opt('全部类别',''));for(let g of new Set(menu.map(a=>a[1])))$('cat').add(opt(g,g));
+$('cat').onchange=$('num').oninput=()=>{options();load()};$('pr').onchange=()=>load();$('pg').onchange=switchBoard;
+$('zone').onchange=()=>{$('word').value='';draw()};$('word').oninput=()=>{$('zone').value='';draw()};
+for(let i of ['t','b','h','r','l','all','flip'])$(i).onchange=draw;
+$('plus').onclick=()=>mag(1.5);$('minus').onclick=()=>mag(1/1.5);$('reset').onclick=()=>{$('h').checked=$('l').checked=true;$('r').checked=false;switchBoard()};
+svg.onpointerover=e=>{if(!locked&&e.target.dataset.s)$('read').textContent=e.target.dataset.s};svg.onclick=e=>{locked=!!e.target.dataset.s&&!locked;$('read').textContent=(locked?'已锁定　':'')+(e.target.dataset.s||'悬停查对象')};
+for(let b of document.querySelectorAll('[data-go]'))b.onclick=()=>choose(b.dataset.go);
+window.onhashchange=()=>choose(location.hash.slice(1));choose(location.hash.slice(1));
+</script></html>

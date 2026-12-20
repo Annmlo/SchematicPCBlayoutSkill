@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "board": "练习_双域控制",
+  "kind": "system",
+  "format": "A3",
+  "size": [
+    1655,
+    1170
+  ],
+  "stamp": [
+    943,
+    190,
+    1645,
+    10
+  ],
+  "gap": 10,
+  "margin": 20,
+  "pages": [
+    {
+      "id": "P01",
+      "title": "主控与恢复",
+      "rows": [
+        [
+          [
+            "core",
+            "主控与供电",
+            500,
+            410
+          ],
+          [
+            "flash",
+            "下载与复位",
+            365,
+            410
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "接口与指示",
+      "rows": [
+        [
+          [
+            "rs",
+            "通信接口",
+            620,
+            360
+          ],
+          [
+            "panel",
+            "状态指示",
+            430,
+            360
+          ]
+        ]
+      ]
+    }
+  ],
+  "core": [
+    "core",
+    "flash"
+  ],
+  "inventory": [
+    "core",
+    "flash",
+    "rs",
+    "panel"
+  ],
+  "links": [
+    {
+      "net": "TX_CTL",
+      "scope": "本板全局",
+      "sourcePin": "U1.3",
+      "targetPin": "U5.1",
+      "direction": "发送端到接收端",
+      "from": "core",
+      "to": "rs"
+    },
+    {
+      "net": "STATUS",
+      "scope": "本板全局",
+      "sourcePin": "U1.4",
+      "targetPin": "R9.1",
+      "direction": "输出到状态支路",
+      "from": "core",
+      "to": "panel"
+    }
+  ]
+}

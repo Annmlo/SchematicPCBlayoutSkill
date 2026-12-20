@@ -5,6 +5,8 @@ description: 选择 LDO、Buck、Boost 或非反相 Buck-Boost，整理计算、
 
 # 低压电源设计与计算
 
+涉及原理图先读[原理图统一执行](../原理图统一执行.md)。先在表中把每个入口、切换器件、稳压器和负载分域。图上保持输入到输出的顺序，反馈从真实采样点回到对应脚。给同电压不同域写不同用途标题并保留原网名。跨磁珠或采样件时，两侧各核一次实际回流。
+
 开关电源任务先选[功率级接线与布板](../buckboost-layout/SKILL.md)中的对应拓扑。控制器或控制板直接执行[驱动与采样](../power-controller/SKILL.md)。已确定的步骤不重复。
 
 先读[项目执行约定](../执行约定.md)。嘉立创操作先执行 [JLC 前检](../jlc-eda-rules/SKILL.md)。
@@ -16,3 +18,7 @@ description: 选择 LDO、Buck、Boost 或非反相 Buck-Boost，整理计算、
 3. 比较电感最小有效值、热态饱和与 RMS、芯片最小限流、耐压、二极管或同步管损耗。电容按偏压、温度、容差及纹波电流复核。按 FB 方程反算输出极限并核 EN、软启动、自举、补偿和厂商布局。
 4. 从 04_规则 的 PWR 目录按适用性选用 001 输入旁路、002 Kelvin、003 回路面积、004 SW、005 自举。Buck 先缩小输入换流路径，Boost 看开关、整流和输出电容回路，四开关分两侧核对。006 属反激，勿套用。对照 05_检查表 同号 CHK。
 5. 调用 [仿真](../spice-simulation/SKILL.md)。参考板案例在 000_JLC/原理图设计_Skill，BB30 和 BB150 的物料不可直接替换到新设计。
+
+---
+
+[Annmlo](https://github.com/Annmlo/SchematicPCBlayoutSkill) · [`LicenseRef-Annmlo-NoResale-1.0`](../../LICENSE)

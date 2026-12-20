@@ -1,0 +1,4 @@
+interface:
+  display_name: "嘉立创图板研读与复现"
+  short_description: "核对目标端点，按统一黑框与左上标题试排原理图，复核图板和工程证据"
+  default_prompt: "用 $jlc-drawing-replay 先查工作区的七层进度与样板原始证据，按本次任务研读、试排或复现并回读结果。"

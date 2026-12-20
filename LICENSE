@@ -1,0 +1,62 @@
+Annmlo No-Resale License 1.0
+SPDX-License-Identifier: LicenseRef-Annmlo-NoResale-1.0
+Copyright (c) 2026 Annmlo
+https://github.com/Annmlo/SchematicPCBlayoutSkill
+
+1. Scope
+
+This license covers the original material supplied by Annmlo under this
+license in SchematicPCBlayoutSkill, including the Skill documents, code,
+templates, and examples (the "Materials"). It covers only the rights the
+licensor has authority to grant. Third-party works, marks, and separately
+licensed components retain their own terms.
+
+2. Permission
+
+Subject to the conditions below, you may use, copy, study, modify, and
+distribute the Materials worldwide, royalty-free, for personal, academic,
+business, or other purposes. Free redistribution of the original Materials
+and adaptations is allowed.
+
+Commercial use is permitted. You may use the Skills internally at work,
+provide paid engineering, design, integration, training, or consulting
+services, and make and sell schematics, PCB designs, hardware, software,
+and other products made using the Skills. The license does not attach to
+your independent results merely because you used the Materials.
+
+3. No resale of the Materials
+
+Without separate written permission from the licensor, you may not sell,
+rent, sublicense for a fee, or otherwise charge for copies of, or access
+to, the Materials or a substantial portion of them as a product. This
+restriction also covers repackaging, renaming, translation, reformatting,
+and modified copies where the Materials or a substantial portion of them
+are themselves being sold. Including them as a paid deliverable or paid
+download in a bundle, course, membership, or marketplace is covered even
+if the price is not itemized.
+
+You may charge for your own work and services. For example, you may teach
+a paid class and link to the free repository, or charge for installing or
+customizing the Skills. You may not charge for obtaining the Skill pack
+itself. Charging for a product or service that uses the Skills internally
+without reselling the Materials is permitted.
+
+4. Notices
+
+When redistributing the Materials or substantial portions of them, retain
+the copyright, attribution, and source notices and include this license.
+Identify changes in modified distributions and do not present a modified
+version as an official Annmlo release. Attribution is not required on
+independent design outputs that do not redistribute the Materials.
+
+5. Limits and warranty
+
+Nothing here limits rights you have independently under applicable law.
+No rights in trademarks are granted. The Materials are provided as is,
+without warranties of any kind. To the extent permitted by applicable law,
+the licensor is not liable for damages resulting from their use. Review
+designs independently before manufacture or deployment.
+
+This is a project-specific license. The LicenseRef identifier is local
+to this project. This license applies to releases carrying this notice
+and does not change the terms of earlier releases.

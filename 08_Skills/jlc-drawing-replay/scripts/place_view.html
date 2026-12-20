@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>摆放决策 · 固定脚号比较</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f3;color:#1b3746;font:15px/1.55 "Microsoft YaHei",sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#113341;color:white;padding:16px 4vw;justify-content:space-between}b{font-size:20px}small{font-size:13px;color:#617580}header small{color:#a7dace}button,select,input{font:inherit;color:inherit;border:1px solid #c0d0d4;border-radius:6px;padding:6px 10px;background:white;min-width:0}input{width:115px}button,select{cursor:pointer}button:hover{background:#c4ece5}header button{background:#265465;border-color:#427081;font-size:14px}header button:hover{color:#143944}
+main{width:94%;max-width:1390px;margin:auto}nav{margin:16px 0}#ex{flex:1}section{border:1px solid #cfdce1;border-radius:9px;overflow:hidden;background:white}.row{padding:11px 20px;justify-content:space-between;background:#f9fbfc}#label{font-size:18px;font-weight:bold}.charts{display:flex}article{width:50%;padding:10px 18px;border:1px solid #eef2f3}svg{width:100%;display:block;height:37vh;min-height:235px}table{width:100%;border-collapse:collapse}td,th{padding:8px 15px;text-align:left;border-top:1px solid #e4eaed}th{background:#f1f6f7}#note{padding:12px 16px;background:#133e50;color:white}footer{margin:10px 0}a{color:#116956;margin-right:22px} @media(max-width:750px){.charts{display:block}article{width:100%}#ex{flex-basis:80%}table{font-size:12px}td,th{padding:4px}nav{gap:6px}}
+</style>
+<header><b>器件朝向对照　<small>04 / 07　固定对端焊盘</small></b><div><button data-key="20005 C19">电源与地</button> <button data-key="1 C10">反馈</button> <button data-key="6 L2">磁件</button> <button data-key="11 R79">反例</button></div></header>
+<main><nav><input id="no" placeholder="工程编号"><input id="ref" placeholder="精确位号"><select id="mode" aria-label="结果"><option value="">全部结果</option><option>原向两端短</option><option>一增一减</option><option>旋转后两端短</option><option>近似持平项</option></select><label><input style="width:auto" id="strict" type="checkbox">收窄样本</label><select id="ex" aria-label="试例"></select><span id="count"></span></nav>
+<section id="sheet"><div class="row"><span id="label"></span><span id="outcome"></span></div>
+<div class="charts"><article><strong id="a"></strong><svg id="old" viewBox="0 0 530 315"></svg></article><article><strong id="b"></strong><svg id="new" viewBox="0 0 530 315"></svg></article></div>
+<table><thead><tr><th>本脚 → 固定脚</th><th>网名</th><th>原距 mil</th><th>试转 mil</th><th>变化 mil</th><th>对端板行</th></tr></thead><tbody id="rows"></tbody></table><div id="note"></div></section>
+<footer><a href="第四层目录.md">逐工程目录</a><a id="map" href="#">查板面</a><a href="核验与边界.md">量测口径</a><small>两图同尺度，统一顶视，Y 向上。圆为本件焊盘中心，方形为对端，十字为实例锚点。虚线仅表示投影距离。标注拥挤时悬停看原坐标。</small></footer></main>
+<script>
+const all=/*data*/[],$=id=>document.getElementById(id),colour=['#087e75','#ae5627'];let set=[];
+function select(){
+ let n=$('no').value.trim(),r=$('ref').value.trim().toUpperCase(),m=$('mode').value;
+ set=all.filter(a=>(!n||+n===a[0])&&(!r||r===a[2].toUpperCase())&&(!m||m===a[8])&&(!$('strict').checked||a[9]));
+ $('count').textContent=set.length+' / '+all.length;
+ $('ex').replaceChildren(...set.slice(0,600).map((a,i)=>new Option(a[0]+' '+a[1]+'　'+a[2]+' → '+a[6]+'　'+a[4],i)));
+ if(set.length>600)$('count').textContent+='　先列 600 项，请按编号筛选';
+ $('sheet').hidden=!set.length;$('map').hidden=!set.length;if(set.length)draw()
+}
+function draw(){
+ const [n,code,ref,kind,id,ang,peer,sides,result,tight,ps,o]=set[+$('ex').value],flip=([x,y])=>[2*o[0]-x,2*o[1]-y];
+ $('map').href='../第三层_PCB空间规划/空间对照.html#'+n+'/'+code;
+ $('label').textContent=n+' '+code+'　'+ref+' · '+kind+' → '+peer+'　'+sides.map(x=>x===1?'顶面':'底面').join(' / ');
+ $('outcome').textContent=result+(tight?'　收窄样本':'　宽口径候选');
+ $('a').textContent='样板原向　'+ang+'°';$('b').textContent='原地试转　'+((ang+540)%360)+'°';
+ const pts=[o,...ps.flatMap(v=>[v[5],flip(v[5]),v[6]])],ext=i=>{let a=pts.map(p=>p[i]);return [Math.min(...a),Math.max(...a)]};
+ const [l,r]=ext(0),[d,u]=ext(1),s=Math.min(350/(r-l||1),220/(u-d||1)),at=([x,y])=>[265+s*(x-(l+r)/2),157-s*(y-(d+u)/2)];
+ for(let v of [0,1]){
+  let svg=$(v?'new':'old');svg.replaceChildren();
+  function add(tag,attrs,str,tip){let e=document.createElementNS(svg.namespaceURI,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);if(str)e.textContent=str;if(tip){let t=document.createElementNS(svg.namespaceURI,'title');t.textContent=tip;e.append(t)}svg.append(e)}
+  let [x,y]=at(o);add('path',{d:'M'+(x-7)+' '+y+'h14M'+x+' '+(y-7)+'v14',stroke:'#324a5b','stroke-width':2},null,'锚点 '+o);
+  ps.forEach(([num,net,k,a,b,p,q],i)=>{
+   let here=v?flip(p):p,[x,y]=at(here),[X,Y]=at(q),c=colour[i];
+   add('line',{x1:x,y1:y,x2:X,y2:Y,stroke:c,'stroke-width':2,'stroke-dasharray':'5 5'});
+   add('circle',{cx:x,cy:y,r:7,fill:c},null,ref+'.'+num+' '+here);
+   add('rect',{x:X-7,y:Y-7,width:14,height:14,fill:c},null,peer+'.'+k+' '+q);
+   for(let [t,j,h]of [[ref+'.'+num,x,y],[peer+'.'+k,X,Y]])add('text',{x:j,y:h+(i?24:-15),fill:c,'font-weight':600,'text-anchor':'middle',stroke:'white','stroke-width':3,'paint-order':'stroke'},t)
+  })
+ }
+ $('rows').replaceChildren();ps.forEach(([num,net,k,a,b,p,q,line],i)=>{let row=$('rows').insertRow();row.style.color=colour[i];for(let text of [ref+'.'+num+' → '+peer+'.'+k,net,a.toFixed(2),b.toFixed(2),(b>a?'+':'')+(b-a).toFixed(2),line])row.insertCell().textContent=text});
+ $('note').textContent=(result==='一增一减'?'两端取舍不同。先查每一端承担的功能。':'请检查机械与极性条件。')+(sides[0]!==sides[1]?' 两面投影不含跨面连接。':'')+' 同网候选不证明功能归属，不能据此直接旋转器件。';
+}
+function preset(v){let [n,r]=v.split(' ');$('no').value=n;$('ref').value=r||'';$('strict').checked=false;$('mode').value='';select()}
+for(let k of ['no','ref','mode','strict'])$(k).oninput=select;$('ex').onchange=draw;
+for(let b of document.querySelectorAll('[data-key]'))b.onclick=()=>preset(b.dataset.key);
+preset(location.hash.slice(1)||'20005 C19');
+</script></html>

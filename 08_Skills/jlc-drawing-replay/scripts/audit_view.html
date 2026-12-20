@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'"><title>07 · 自检与纠错</title>
+<style>*{box-sizing:border-box}body{background:#f3f5ef;color:#193933;font:16px/1.7 system-ui;margin:0}main{max-width:1020px;margin:4vh auto;padding:0 4%}b,small{color:#217363}h1{font-size:32px;letter-spacing:2px}section{padding:26px;border:1px solid #cadbd4;background:white;border-radius:14px;margin:18px 0}nav{display:flex;flex-wrap:wrap;gap:10px}button,select,input{border-radius:7px;border:1px solid #adc6bd;background:#fff;color:inherit;padding:8px 12px;font:inherit;max-width:100%}button{cursor:pointer;background:#145f51;color:white}button:hover{background:#0c4339}pre{padding:12px;background:#eef3f0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}#answer{color:#964a1f}a{color:#126756}#meter{float:right}#entry{width:220px}</style>
+<main><small id="meter"></small><b>图板复现库　/　07</b><h1>自检与纠错</h1><p>先复查原行，再判断该改哪一项。模拟错误仅出现在练习副本中。命令在工作区根目录运行。</p><nav><select id="cat"></select><select id="pr"></select><select id="stage"></select></nav>
+<section><small id="where"></small><h2 id="title"></h2><p id="task"></p><pre id="cmd"></pre><nav><input id="entry" placeholder="填原值，布尔用 true / false"><button id="submit">核对</button><button id="reveal">看答案</button><button id="next">下一题 →</button></nav><div id="answer"></div><pre id="again"></pre></section>
+<p>原值匹配只能证明所查字段与档案一致。资料缺失、图板冲突与制造验证另查。</p><a href="待查目录.md">待查目录</a>　<a href="第七层目录.md">工程目录</a>
+</main>
+<script>
+const data=/*DATA*/null,$=id=>document.getElementById(id),cat=$('cat'),pr=$('pr'),stage=$('stage'),entry=$('entry'),base='python -B -X utf8 08_Skills/jlc-drawing-replay/scripts/';
+let arr=[],i=0,cur;
+function options(el,items){el.length=0;for(let [k,n] of items)el.add(new Option(n,k))}
+options(cat,[['','全部分类'],...[...new Set(data.map(a=>a.g))].map(n=>[n,n])]);options(stage,[['','全部层次'],...['电路','构图','空间','摆放','布线','排版'].map((s,k)=>[k+1,(k+1)+' · '+s])]);
+function projects(){options(pr,[['','全部可练工程'],...data.filter(a=>!cat.value||a.g===cat.value).map(a=>[a.n,a.n+' '+a.name.slice(0,18)])]);filter()}
+function filter(){arr=[];for(let a of data)if((!cat.value||a.g===cat.value)&&(!pr.value||a.n==pr.value))for(let d of a.docs)for(let t of d.tests)if(!stage.value||stage.value==t.check[0])arr.push([a,d,t]);i=0;render()}
+function render(){entry.value='';$('again').hidden=true;$('answer').textContent='';cur=arr[i];$('meter').textContent=arr.length?(i+1)+' / '+arr.length:'0 / 0';for(let el of document.querySelectorAll('button,input'))el.disabled=!cur
+if(!cur){$('title').textContent='当前条件没有可练对象';for(let id of ['where','task','cmd'])$(id).textContent='';return}
+let [a,d,t]=cur;$('where').textContent=a.n+' · '+a.name+' / '+d.code+' / '+t.check+'　原行 '+t.line;$('title').textContent=t.action;$('task').textContent=(t.check==='1-PAD'?'核对该脚的 padNet，空网填 ∅。':'副本中的错值为 '+t.wrong+' 。')+'查有效原行，填入更正值。文字显隐按记录类型和显示开关判断，导线组填原行号。';$('cmd').textContent=base+'audit.py row '+a.n+' '+d.code+' '+t.line}
+function grade(reveal){if(!cur)return;let [a,d,t]=cur,q=entry.value.trim(),ok=typeof t.correct==='number'?q!==''&&Number(q)===t.correct:q===(t.correct===''?'∅':String(t.correct))
+$('answer').textContent=(!ok&&!reveal)?'尚未匹配。复查文档、层和字段。':(ok?'原值匹配。':'参考答案。')+' 原值为 '+JSON.stringify(t.correct)+' 。恢复后重新核验整份工程，仍有未知项时停止签收。'
+$('again').hidden=!ok&&!reveal;$('again').textContent=base+'audit.py drill '+a.n+' '+d.code+' '+t.check+'\n'+base+'audit.py recheck '+a.n}
+cat.onchange=projects;pr.onchange=stage.onchange=filter;$('submit').onclick=()=>grade(false);$('reveal').onclick=()=>grade(true);entry.onkeydown=e=>{if(e.key==='Enter')grade(false)};$('next').onclick=()=>{i=(i+1)%arr.length;render()};projects()
+</script></html>

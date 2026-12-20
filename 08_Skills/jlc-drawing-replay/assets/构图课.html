@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从长排线到单页开发板 · 构图实操</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#12273b;background:#edf1f5;font:15px/1.55 "Microsoft YaHei",sans-serif}
+header{background:#13293e;color:white;padding:19px 3vw 0}header h1{margin:0 0 14px;font-size:22px;letter-spacing:.4px}
+nav{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:8px 15px}
+button[aria-pressed=true]{color:#142c44;background:#edf1f5;font-weight:bold;border-radius:6px 6px 0 0}
+main{margin:16px auto;width:96%;max-width:1900px}
+#info{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 14px}#tip{flex:1;min-width:260px}#zoom,#read,#size{font-size:14px;color:#08496d;border:1px solid #b6c7d7;background:white;border-radius:5px}
+#frame{width:100%;max-height:84vh;overflow:auto;border:1px solid #bbc8d5;background:white}
+#frame img,#frame svg{display:block;width:100%;height:auto}#frame.big>*:not([hidden]){min-width:2160px} [hidden]{display:none!important}
+details{padding:10px 0;}table{font-size:14px;width:100%;border-collapse:collapse;background:white}td,th{padding:7px 10px;border:1px solid #d6dfe8;text-align:left}th{background:#dbe6ef}a{color:#104e8a}
+#test{color:#17634d;font-size:14px}.intro{font-size:13px;color:#bbcedf;font-weight:normal;margin-left:12px}#frame .guide{stroke:#147970;stroke-dasharray:7 6;fill:none}
+@media print{header,#info,details,#test,footer{display:none}main,#frame{margin:0;width:100%;max-height:none;border:0}#frame.big>*{min-width:0!important}}
+</style>
+<header><h1>一页开发板的画法<span class="intro">工作区案例 · 只读教学预览</span></h1><nav>
+<button>01　初排</button><button>02　地阔星式重排</button><button>03　G4 黑框样板</button><button>04　F103 的 A3 / A4 试排</button><button>05　排针细节</button></nav></header>
+<main>
+<div id="info"><div id="tip"></div><button id="size">切换 A4 紧凑版</button><button id="read">显示占位和标题带</button><button id="zoom">放大查看</button></div>
+<div id="frame">
+<img hidden alt="旧初排效果" src="../STM32F103C8T6_在线单页/过程图/初排预览.png">
+<img hidden alt="地阔星式单页效果" src="../STM32F103C8T6_在线单页/最终原理图预览.png">
+<img hidden alt="20004 v1.3 的官方工程内嵌预览" src="20004_S02.webp">
+<svg id="art" viewBox="-3 -1173 1661 1176" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Microsoft YaHei,sans-serif" stroke-linejoin="round" stroke-linecap="round">@@ART@@</svg>
+<img hidden alt="最终排针对齐" src="../STM32F103C8T6_在线单页/排针放大预览.png">
+</div>
+<p id="test">正在核对原生图元</p>
+<details id="measured"><summary>查看并选取本图幅实测分区 JSON</summary><p>以下坐标来自本次浏览器的渲染，只用于当前案例。点击文本全选，可将其另存为工作区内的新 JSON 文件。</p><textarea aria-label="分区和实测边界" readonly style="width:100%;height:225px"></textarea></details>
+<details><summary>查看 28 个主框的原图坐标和源行</summary>
+<table><thead><tr><th>功能</th><th>左、上、右、下</th><th>标题左距、上距</th><th>框行 / 标题行</th></tr></thead><tbody id="rows"></tbody></table></details>
+<footer><a href="F103_A3/分区.json">A3 试排数据</a> · <a href="样板实测.json">两个版本实测</a> · <a href="../STM32F103C8T6_在线单页/48脚引出核对.csv">F103 引脚表</a> · 试排页不连 EDA，不能代替工程网表或实板验收。</footer>
+</main>
+<script>
+const choices=@@PLAN@@,old=@@SLOTS@@,ref=@@REF@@;
+const $=s=>document.querySelector(s), art=$('#art'), original=art.querySelector('.shapeBox').cloneNode(true),frame=$('#frame'), read=$('#read');
+const tips=[
+'先找主控和扩展接口。初稿把两列排针分放芯片两侧，读排针要越过整个主控。标题散落，多个编号抢占了电路位置。',
+'同一套电路重新安排。先划分读图区域，让两列排针在右侧相向，外围支路用短线。绿色边框和右下题注只展示旧版。',
+'看深蓝粗体题名、黑色细线和横纵留白。28 个功能主框各有题名。小字标公式或局部条件。不要把屏幕内的色块认作模块。',
+'分别在 A3 和 A4 上安排九个功能区。沿用 F103 的电路和两列针脚，用 G4 样板的黑框和左上标题。电路按组平移，原电路文字和符号没有缩放。此页仅作构图演示。',
+'左列 1 脚在下，右列 1 脚在上。看 24 行端点是否水平对齐，再检查 GND 横杠与相邻信号之间有没有可见间隙。'];
+function pick(n){[...frame.children].forEach((a,i)=>{if(i!==n)a.setAttribute('hidden','');else a.removeAttribute('hidden')});document.querySelectorAll('nav button').forEach((a,i)=>a.setAttribute('aria-pressed',i===n));$('#tip').textContent=tips[n];read.hidden=n!==3;$('#measured').hidden=n!==3;$('#size').hidden=n!==3;$('#test').hidden=n!==3;frame.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach((a,i)=>a.onclick=()=>pick(i));
+$('#zoom').onclick=()=>{$('#zoom').textContent=frame.classList.toggle('big')?'适合宽度':'放大查看'};
+for(const r of ref){const tr=$('#rows').insertRow();for(const str of [r.name,r.box.join('，'),r.inset.join('，'),r.rectRow+' / '+r.titleRow])tr.insertCell().textContent=str}
+function add(tag,attrs,parent=art,text=''){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));el.textContent=text;parent.append(el);return el
+}
+function rect([l,t,r,b],style={},par=art){return add('rect',{x:l,y:-t,width:r-l,height:t-b,stroke:'black',fill:'none',...style},par)}
+function text(x,y,s,other={}){return add('text',{x,y:-y,'font-size':16,...other},art,s)}
+function fill(){
+ const plan=JSON.parse(JSON.stringify(choices[small?1:0])),root=original.cloneNode(true);
+ art.replaceChildren(root);read.textContent='显示占位和标题带';
+ const [W,H]=plan.size;
+ art.setAttribute("viewBox",[-3,-H-3,W+6,H+6].join(" "));
+
+ const errors=[],assigned={},offsets={};
+ const all=[...root.children];
+ for(const ob of all){
+  const wrap=add('g',{},root);wrap.append(ob);
+  const b=wrap.getBBox(),x=b.x+b.width/2,y=-(b.y+b.height/2);
+  let match=Object.entries(old).filter(([id,[l,t,r,f]])=>x>=l&&x<=r&&y>=f&&y<=t);
+  if(match.length!==1){errors.push('查归属 '+x+','+y);continue}
+  const id=match[0][0];
+  const name=id==='xtal'?(x<230?'hse':'lse'):id;
+  if(!assigned[name])assigned[name]=add('g',{'data-module':name});
+  assigned[name].append(ob);wrap.remove();
+ }
+ root.remove();
+ rect([0,H,W,0]);rect([10,H-10,W-10,10]);rect(plan.stamp);
+ text(plan.stamp[0]+25,147,'STM32F103C8T6  最小系统 · '+plan.format,{'font-size':24,'font-weight':'bold',fill:'#000080'});
+ text(plan.stamp[0]+25,103,'原生电路图元平移演示     /     原理图  1  /  1');
+ text(plan.stamp[0]+25,55,'图签位置示意，实际工程使用当前图签',{'font-size':15,fill:'#990033'});
+ const guide=add('g',{visibility:'hidden','data-guides':'1'});
+ for(const m of plan.pages[0].modules){
+  const [l,t,r,f]=m.box;rect(m.box);m.bounds=[];
+  const name=text(...m.anchor,m.title,{'font-size':20,'font-weight':'bold',fill:'#000080'});
+  const nb=name.getBBox();if(nb.x+nb.width>r-5 || nb.y< -t+2)errors.push(m.id+' 题名越界');
+  rect([l+5,t-5,r-5,t-40],{class:'guide'},guide);
+  for(const sub of m.id==='xtal'?['hse','lse']:[m.id]){
+   const g=assigned[sub];if(!g){errors.push('缺少 '+sub);continue}
+   const b=g.getBBox(),x=sub==='hse'?(small?125:255):sub==='lse'?(small?335:690):(l+r)/2;
+   let dx=Math.round((x-b.x-b.width/2)/5)*5,dy=Math.round(((t+f-40)/2+b.y+b.height/2)/5)*5;
+   if(sub==='mcu'||sub==='io')dy=small?-40:125;
+   if(sub==='hse'||sub==='lse')dy=small?0:15;
+   offsets[sub]=[dx,dy];g.setAttribute('transform','translate('+dx+' '+(-dy)+')');
+   const bounds=[b.x+dx,dy-b.y,b.x+dx+b.width,dy-b.y-b.height];
+   if(bounds[0]<l+5||bounds[1]>t-40||bounds[2]>r-5||bounds[3]<f+5)errors.push(sub+' 越界 '+bounds.join(','));
+   m.bounds.push(bounds);
+   rect(bounds,{class:'guide'},guide)
+  }
+ }
+ read.onclick=()=>{let a=guide.getAttribute('visibility')==='hidden';guide.setAttribute('visibility',a?'visible':'hidden');read.textContent=a?'隐藏辅助线':'显示占位和标题带'};
+ const n=Object.values(assigned).reduce((s,g)=>s+g.children.length,0);
+ if(n!==458)errors.push('归属数量异常');
+ $('#test').textContent=(errors.length?'待修正　'+errors.join('　'):'分区检查通过　9 个主框 · 458 个原生视觉对象均已安排 · 只检查模块外界和标题带');
+ if(errors.length)$('#test').style.color='#a00';
+ plan.inventory=plan.pages[0].modules.map(v=>v.id);
+ plan.origin='F103 教学页浏览器量测，非 EDA 保存回读';
+ plan.translations=offsets;
+ const tx=$('#measured textarea');tx.value=errors.length?'存在越界，先检查':JSON.stringify(plan,null,2);tx.onclick=()=>tx.select();
+ if(location.search==='?measure' && !errors.length) {
+  const out=art.cloneNode(true);
+  out.querySelector('[data-guides]').remove();
+  out.setAttribute('width',String(W+6));out.setAttribute('height',String(H+6));
+  const bg=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  bg.setAttribute('fill','white');bg.setAttribute('x',-3);bg.setAttribute('y',-H-3);bg.setAttribute('width',W+6);bg.setAttribute('height',H+6);
+  out.insertBefore(bg,out.firstChild);
+  const row=document.createElement('output');row.hidden=true;row.id='vector';
+  row.textContent=btoa(Array.from(new TextEncoder().encode(new XMLSerializer().serializeToString(out)),b=>String.fromCharCode(b)).join(''));
+  document.body.append(row)
+ }
+ $('#test').dataset.report=JSON.stringify({offsets,n,errors,plan})
+}
+let small=location.hash==='#a4';
+function change(){pick(3);$('#size').textContent=small?'切换 A3 舒展版':'切换 A4 紧凑版';fill()}
+$('#size').onclick=()=>{small=!small;change()};
+pick(3);document.fonts.ready.then(change).catch(e=>{$('#test').textContent='检查未完成 '+e.message})
+</script></html>

@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>逐网研读 · 手工布线</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f4;color:#183844;font:14px/1.55 "Microsoft YaHei",sans-serif}header,nav,footer,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header{padding:13px 2.5%;background:#122f40;color:white;justify-content:space-between}b{font-size:19px}small{color:#537181}header small{color:#9cd0d2}main{margin:15px 2.5%}button,input,select{font:inherit;color:inherit;border:1px solid #c2d3da;border-radius:6px;padding:5px 9px;background:white;min-width:0}button,label,select{cursor:pointer}header button{background:#22495e;border-color:#467189;color:white}button:hover{background:#d6f4ee;color:#13674d}#pr{width:108px}#find{width:164px}#net{flex:1}section{background:white;border:1px solid #c9d7df;border-radius:9px;margin:12px 0;overflow:hidden}.bar{padding:10px 13px;border-bottom:1px solid #dbe3e9}#title{flex:1;font-weight:bold}.screen{height:calc(100vh - 286px);min-height:340px;overflow:auto;background:#f9fbfc}svg{display:block}svg [data-h]:hover{stroke:#e39512;cursor:crosshair}#info{background:#143945;color:white;padding:9px 13px;min-height:41px}a{color:#126c69;text-underline-offset:4px}#row{width:120px}#file{max-width:260px}input{accent-color:#147f76}#notice{font-weight:bold;color:#a04f21}footer{margin:8px 0}
+</style>
+<header><b>逐网研读　<small>05 / 07　原始铜线与过孔</small></b><nav><button data-s="20005 B01 NRST">复位换层</button><button data-s="2 B04 SCL">时钟线</button><button data-s="2 B04 SDA">数据线</button><button data-s="6 B01 $1N35284">磁件</button><button data-s="1 B01 $1N1391">级间分支</button></nav></header>
+<main><nav><input id="pr" placeholder="编号"><input id="find" placeholder="网名片段"><select id="net" aria-label="工程板号和网名"></select><span id="count"></span><a id="card">逐板卡</a><a href="第五层目录.md">全部工程</a></nav>
+<section><div class="bar"><span id="title"></span><select id="layer" aria-label="铜层"></select><label><input id="via" type="checkbox" checked>过孔</label><label><input id="pad" type="checkbox" checked>脚号</label><input id="row" placeholder="原行，空格分隔"><button id="less">−</button><button id="reset">复位</button><button id="more">＋</button></div>
+<div class="screen" id="stage"><svg xmlns="http://www.w3.org/2000/svg" id="svg"></svg></div><div id="info"></div></section>
+<footer><strong style="color:#b44e3c">顶层</strong><strong style="color:#2369ac">底层</strong><strong style="color:#7454a3">内层</strong>　圆环为孔，方块为名义焊盘中心。线宽设最小显示值。未绘铜面、焊盘轮廓及异网。<span id="notice"></span></footer>
+<footer>加载本地“逐网证据”中的 JSON 查看未收录网络<input type="file" id="file" accept=".json"><button id="back">返回样例</button><a href="核验与边界.md">核验口径</a></footer></main>
+<script>
+'use strict';
+const base=/*data*/[],$=s=>document.getElementById(s),svg=$('svg'),stage=$('stage');
+let all=base,items=[],z=1,lock=false;
+function choose(key){
+ all=base;let [n,b,k]=key.split(' ');$('pr').value=n;$('find').value=k||'';filter(b,k)
+}
+function filter(b,k){
+ const n=$('pr').value.trim(),m=$('find').value.trim().toUpperCase();
+ items=all.filter(a=>(!n||+n===a[0])&&a[2].toUpperCase().includes(m));
+ $('net').replaceChildren(...items.map(a=>new Option(a[0]+'　'+a[1]+'　'+(a[2]||'未命名，仅合并展示')+' · '+a[3].length+' 段')));
+ let i=items.findIndex(a=>a[1]===b&&a[2]===k);if(i>=0)$('net').selectedIndex=i;
+ $('count').textContent=items.length+' / '+all.length;reset()
+}
+function reset(){
+ let a=items[$('net').selectedIndex];$('layer').replaceChildren(new Option('全部层',''));
+ if(a)for(let l of [...new Set(a[3].map(t=>t[2]))].sort((a,b)=>a-b))$('layer').add(new Option('层 '+l,l));
+ z=1;$('row').value='';$('via').checked=$('pad').checked=true;stage.scrollTo(0,0);draw()
+}
+function size(){svg.style.width=svg.style.height=z*100+'%'}
+function draw(){
+ let a=items[$('net').selectedIndex];svg.replaceChildren();lock=false;size();
+ $('card').removeAttribute('href');$('notice').textContent='';$('info').textContent='';
+ if(!a){$('title').textContent='未命中，试试加载完整工程 JSON';return}
+ let [n,b,name,ts,vs,ps,len,area,link,extra=[]]=a;if(link&&all===base)$('card').href=link;
+ $('title').textContent=b+'  '+name+'　全网 '+ts.length+' 段 · '+vs.length+' 孔 · '+len.toFixed(2)+' mil';
+ $('notice').textContent='POUR '+area+' 条，合计含支路';$('info').textContent='悬停查原始行号和坐标，点击锁定，再点解除。所有坐标按顶视原生 mil。';
+ let layer=+$('layer').value,rows=$('row').value.trim().split(/\s+/).map(Number).filter(Boolean),points=[],paths=[];
+ for(let [k,i,l,w,x,y,u,v,ang]of ts){
+ let cmd='M'+x+','+(-y)+'L'+u+','+(-v);points.push([x,y],[u,v]);
+ if(ang&&Math.abs(ang)<360&&(x!==u||y!==v)){
+ let t=ang*Math.PI/180,h=.5/Math.tan(t/2),cx=(x+u)/2-(v-y)*h,cy=(y+v)/2+(u-x)*h,r=Math.hypot(x-cx,y-cy),a=Math.atan2(y-cy,x-cx);
+ cmd='M'+x+','+(-y)+'A'+r+','+r+' 0 '+(+ (Math.abs(ang)>180))+' '+(+ (ang<0))+' '+u+','+(-v);
+ for(let j=1;j<24;j++)points.push([cx+r*Math.cos(a+t*j/24),cy+r*Math.sin(a+t*j/24)])
+ }
+ paths.push([k,l,w,cmd,'行 '+k+'　'+i+'　层 '+l+'　宽 '+w+'　('+x+', '+y+') → ('+u+', '+v+')'+(ang?'　弧 '+ang+'°':'')])
+ }
+ for(let p of extra)points.push(p.slice(3,5));for(let v of vs)points.push(v.slice(2,4));for(let p of ps)points.push(p[4]);
+ if(!points.length){$('info').textContent='未见可显示的线、孔或配对脚，另查铜面及板端。';return}
+ let xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x=Math.min(...xs),y=Math.max(...ys),w=Math.max(...xs)-x,h=y-Math.min(...ys),d=Math.max(80,w,h),m=Math.max(35,d*.105);
+ svg.setAttribute('viewBox',[x-m,-y-m,w+2*m,h+2*m].join(' '));
+ function add(tag,attrs,info,t){let e=document.createElementNS(svg.namespaceURI,tag);for(let j in attrs)e.setAttribute(j,attrs[j]);e.dataset.h=info;if(t)e.textContent=t;svg.append(e)}
+ for(let [k,l,width,cmd,info]of paths){
+ if(layer&&layer!==l)continue;
+ add('path',{d:cmd,fill:'none',stroke:rows.includes(k)?'#df9512':l===1?'#b44e3c':l===2?'#2369ac':'#7454a3','stroke-width':Math.max(width,d*.0025),'stroke-linecap':'round',opacity:rows.length&&!rows.includes(k)?.16:.85},info)
+ }
+ if($('via').checked)for(let [k,i,x,y,h,v,t,u,ls]of vs)add('circle',{cx:x,cy:-y,r:Math.max(v/2,d*.004),fill:'white',stroke:rows.includes(k)?'#df9512':'#465262','stroke-width':Math.max((v-h)/3,d*.0018)},'行 '+k+'　孔心 '+x+', '+y+'　孔径 '+h+'　外径 '+v+'　同心层 '+ls.join('/'));
+ if($('pad').checked)for(let [k,i,l,x,y,num]of extra){if(layer&&l!==12&&layer!==l)continue;let q=.009*d;add('rect',{x:x-q,y:-y-q,width:2*q,height:2*q,fill:'#926a23'},'自由焊盘 @'+i+'.'+num+'　行 '+k+'　层 '+l)}
+ if($('pad').checked)for(let [id,ref,p,l,[x,y],r,lib,s,hit,off]of ps){
+ if(layer&&l!==12&&l!==layer)continue;
+ let q=d*.007,f=ref+'.'+p+'　板行 '+r+'　库行 '+lib+'　层 '+l+'　('+x+', '+y+')　'+(hit.length?'脚心行 '+hit.join('/'):off?.length?'偏心行 '+off.join('/'):'需复查');
+ add('rect',{x:x-q,y:-y-q,width:2*q,height:2*q,fill:'#153d44',stroke:'white','stroke-width':q*.18},f);
+ add('text',{x,y:-y-q*1.6,'text-anchor':'middle','font-size':d*.017,'font-weight':'bold',fill:'#173944',stroke:'white','stroke-width':q*.38,'paint-order':'stroke'},f,ref+'.'+p)}
+}
+$('file').onchange=async()=>{try{let v=JSON.parse(await $('file').files[0].text());let a=[];for(let b of v.boards)for(let [n,t]of Object.entries(b.nets))a.push([v.no,b.code,n,t.tracks,t.vias,t.pads,t.length,t.areas.filter(r=>r[1]==='POUR').length,null,t.extra]);all=a;$('pr').value='';$('find').value='';filter()}catch(e){$('info').textContent='请选逐网证据中的单个工程 JSON'}};
+$('back').onclick=()=>choose('20005 B01 NRST');$('net').onchange=reset;$('pr').oninput=$('find').oninput=()=>filter();
+$('row').oninput=draw;for(let i of ['layer','pad','via'])$(i).onchange=draw;
+function zoom(t){let x=(stage.scrollLeft+stage.clientWidth/2)/z,y=(stage.scrollTop+stage.clientHeight/2)/z;z=Math.max(1,Math.min(40,t*z));size();stage.scrollTo(x*z-stage.clientWidth/2,y*z-stage.clientHeight/2)}
+$('more').onclick=()=>zoom(1.6);$('less').onclick=()=>zoom(1/1.6);$('reset').onclick=reset;
+svg.onpointerover=e=>{if(!lock&&e.target.dataset.h)$('info').textContent=e.target.dataset.h};svg.onclick=e=>{lock=!lock&&!!e.target.dataset.h;if(lock)$('info').textContent='已锁定　'+e.target.dataset.h};
+for(let el of document.querySelectorAll('[data-s]'))el.onclick=()=>choose(el.dataset.s);choose(location.hash.slice(1)||'20005 B01 NRST');
+</script></html>

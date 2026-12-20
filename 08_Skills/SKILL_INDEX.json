@@ -8,8 +8,14 @@
   {
     "name": "jlc-eda-rules",
     "title": "嘉立创 EDA 执行前检",
-    "description": "读取工程规则和确认目标文档",
+    "description": "为嘉立创 EDA 专业版读取工程边界、核实规则并按阶段回读。原理图和 PCB 共用。",
     "path": "jlc-eda-rules/SKILL.md"
+  },
+  {
+    "name": "jlc-drawing-replay",
+    "title": "嘉立创图板研读与复现",
+    "description": "研读嘉立创 EDA 样板与七层训练库，复现工程或提炼局部画法。原理图采用 20004 黑框左上题名、20005 单页排针与 011 系统分页范例。查位号、端点、图板对应、铜线、摆放、丝印和自检时使用。",
+    "path": "jlc-drawing-replay/SKILL.md"
   },
   {
     "name": "datasheet-analysis",
@@ -20,19 +26,19 @@
   {
     "name": "schematic-design",
     "title": "原理图设计",
-    "description": "从需求或参考图建立低速板原理图，完成连接和验收。",
+    "description": "从需求、参考图或既有电路生成端点与功能清单，选择最小系统单页或复杂子系统分页，交给绘制与复核。",
     "path": "schematic-design/SKILL.md"
   },
   {
     "name": "schematic-drawing",
     "title": "原理图逐块绘制",
-    "description": "在 EDA 中放置符号、连线、标注和检查图面可读性。",
+    "description": "全在线绘制或整理嘉立创原理图。按黑框左上题名统一分区，试排 A3、A4 或更大图幅，处理近线、相向排针和文字净空。",
     "path": "schematic-drawing/SKILL.md"
   },
   {
     "name": "schematic-review",
     "title": "原理图复核",
-    "description": "检查 ERC、引脚网络、库件、复刻差异与可读性。",
+    "description": "只读复核原理图，检查分区与图签、标题、排针脚序、网标例外、文字避让、电源地、去耦、原生检查与网表一致性。",
     "path": "schematic-review/SKILL.md"
   },
   {
@@ -110,12 +116,14 @@
   {
     "name": "mcu-minimum-system",
     "title": "已有 MCU 最小系统",
-    "path": "../000_JLC/MCU-Layout-Skills/mcu-minimum-system/SKILL.md"
+    "path": "../000_JLC/MCU-Layout-Skills/mcu-minimum-system/SKILL.md",
+    "description": "用户要求设计、布局、手工布线或审查单片机最小系统板、MCU 核心板的最小系统部分时使用。按具体 MCU 型号和封装查询原厂手册，核对供电、时钟、启动、复位与下载接口，并配合 mcu-layout-basics 完成 PCB 验收。"
   },
   {
     "name": "mcu-layout-basics",
     "title": "已有 MCU 布局基础",
-    "path": "../000_JLC/MCU-Layout-Skills/mcu-layout-basics/SKILL.md"
+    "path": "../000_JLC/MCU-Layout-Skills/mcu-layout-basics/SKILL.md",
+    "description": "为单片机最小系统小板执行通用 PCB 布局、手工布线和板面审查。适用于去耦位置、地回流、焊盘与装配避让、转角、丝印及制造输出检查。整板设计由 mcu-minimum-system 协调。"
   },
   {
     "name": "buckboost-layout",
@@ -132,7 +140,7 @@
   {
     "name": "stm32-schematic",
     "title": "STM32 原理图与引脚分配",
-    "description": "从需求绘制 STM32 低速控制板、核心板或载板的原理图，分配物理脚、处理电源域、时钟、启动、下载及外设冲突，交接 PCB。",
+    "description": "绘制 STM32 原理图，区分全物理脚引出、可用 GPIO 和模块兼容。核引脚复用、最小系统、相向排针、供电域及恢复路径。",
     "path": "stm32-schematic/SKILL.md"
   },
   {

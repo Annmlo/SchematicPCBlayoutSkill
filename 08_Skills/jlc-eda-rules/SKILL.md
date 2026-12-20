@@ -5,10 +5,15 @@ description: 为嘉立创 EDA 专业版读取工程边界、核实规则并按�
 
 # 嘉立创 EDA 执行前检
 
-先读[项目执行约定](../执行约定.md)。在本机使用 jlc-eda 和官方 CLI，接入诊断参考 [JLC CLI](../../000_JLC/JLC-CLI-Skill/SKILL.md)。不使用旧脚本中的第三方桥接。以下只用于确认环境，编辑前须匹配用户指定文档。
+涉及原理图先读[原理图统一执行](../原理图统一执行.md)。按会话 ID、工程 UUID、板组和页 UUID 四项比对当前窗口，参考页单列。试框只在已授权目标页进行。改变 ACTIVE、未保存状态或未知返回值都应先重新核查。查错窗口时停止当前批，禁止向其他工程补写。只学样板时优先读取已有档案。
+
+先按[全在线要求](../原理图画法硬要求.md)全在线启动。打开目标前、重连后、每批写入和保存前从工作区根目录运行 `& './08_Skills/jlc-eda-rules/确认全在线.ps1'`，只有严格返回 ONLINE 才能继续。核实目标为在线工程，不允许半离线、本地替写或绕过官方 CLI。
+
+先读[项目执行约定](../执行约定.md)。在本机使用 jlc-eda 和官方 CLI，接入诊断参考 JLC CLI（本地资料）。不使用旧脚本中的第三方桥接。以下只用于确认环境，编辑前须匹配用户指定文档。
 
 ~~~powershell
-$eda = 'D:/A_software_tools/lceda-pro/lceda-pro.exe'
+$eda = $env:LCEDA_CLI
+if (!$eda) { $eda = 'lceda-pro' }
 & $eda --help | Out-String
 & $eda session list | Out-String
 & $eda doc api --help | Out-String
@@ -23,3 +28,7 @@ $eda = 'D:/A_software_tools/lceda-pro/lceda-pro.exe'
 
 5. 编辑前保存可恢复版本，保留用户未保存工作。小批写入一块或一网，回读对象所属文档、端点、网络、坐标和数量变化。超时先查是否已创建，避免重复写。对象不符立即停止该批，隔离并撤回本批变更，避免覆盖其他编辑。
 6. 前后比较规则快照、原生检查报告、未连网络及新增问题。未经批准不改变工程设置。原生检查结果与项目补充检查分开交付。
+
+---
+
+[Annmlo](https://github.com/Annmlo/SchematicPCBlayoutSkill) · [`LicenseRef-Annmlo-NoResale-1.0`](../../LICENSE)

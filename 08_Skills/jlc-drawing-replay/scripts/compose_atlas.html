@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' file:">
+<title>原理图构图对照 · 第二层</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f3;color:#172f42;font:14px/1.55 "Microsoft YaHei",sans-serif}header,nav,footer,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#132c3e;color:white;padding:12px 22px;justify-content:space-between}b{font-size:18px;letter-spacing:1px}header span{color:#a8d8da;font-weight:500;font-size:13px}header button{background:#204457;color:white;border-color:#406077}main{padding:14px 22px}nav{gap:8px}select,button,input{font:inherit;color:inherit;background:white;border:1px solid #c9d4da;padding:6px 12px;border-radius:6px;min-width:0}button,select,label,input[type=checkbox]{cursor:pointer}button:hover{border-color:#14837e;color:#13867f;background:#fff}#proj{flex:1;max-width:54vw}#pg{max-width:20vw}#key{width:145px}#find{width:150px}input{accent-color:#0d8279;vertical-align:middle}section{margin-top:12px;border:1px solid #d4dfe3;background:#fff;border-radius:9px;overflow:hidden}.bar{padding:8px 14px;border-bottom:1px solid #d4dfe3;gap:10px;font-size:13px}strong{color:#126e69}#status{flex:1}.bar button{padding:3px 10px}#stage{height:calc(100vh - 300px);min-height:370px;overflow:auto;background:#f9fbfc;position:relative}svg{display:block;background:white}svg [data-info]{cursor:crosshair}svg [data-info]:hover{stroke:#c44622;stroke-width:1.6px}#detail{padding:7px 14px;background:#17384a;color:#c6eceb;word-break:break-all;min-height:36px}footer{align-items:flex-start;padding:12px 1px 0}#tip{flex:1}small{display:block;color:#597180;margin-top:5px}a{color:#0f6768;text-underline-offset:3px}i{font:inherit;color:#9d5d1e}#more{font-size:12px}#quick{display:flex;gap:6px}#quick button{font-size:12px} @media(max-width:950px){main{padding:8px}#proj{max-width:80vw;flex-basis:70%}#pg{max-width:50vw}#status{flex-basis:100%}#stage{height:55vh}}
+</style>
+<header><b>原理图构图对照　<span>02 / 07　嘉立创样板</span></b><div id="quick"><button data-go="1">001 主链</button><button data-go="3">003 四路</button><button data-go="6">006 阵列</button><button data-go="10003/S02">10003 分域</button><button data-go="20005">20005 分区</button></div></header>
+<main><nav><select id="cat" aria-label="分类"></select><input id="key" placeholder="工程号或关键词"><select id="proj" aria-label="工程"></select><select id="pg" aria-label="图纸"></select><a id="card">打开构图卡</a></nav>
+<section><div class="bar"><strong id="status">加载中</strong>
+<label><input type="checkbox" id="z" checked>分区</label><label><input type="checkbox" id="w" checked>导线</label><label><input type="checkbox" id="c" checked>器件</label><label><input type="checkbox" id="t" checked>文字</label><label><input type="checkbox" id="n">网名</label><label><input type="checkbox" id="u">脚与字锚</label>
+<input id="find" placeholder="精确位号或网名"><button id="out">−</button><button id="home">原幅</button><button id="in">＋</button><button id="all">含图外</button></div>
+<div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图纸构图量测"></svg></div>
+<div id="detail">悬停或点击对象查看原始行号和坐标</div></section>
+<footer><strong>读图练习</strong><div id="tip"></div><span id="more"></span></footer>
+<small>本地几何示意　蓝框为库本体或锚点，绿线为原导线，<i>浅橙色为图签候选</i>。位号置中便于查找，紫点为文字锚点。引脚图形省略，字体与连通性请回原图核对。向下 Y 增。点击图元锁定读数，再点解除。</small></main>
+<script>
+'use strict';
+const menu=/*MENU*/[], $=id=>document.getElementById(id), svg=$('svg'),stage=$('stage');
+let pages=[],zoom=1,full=false,num=0,locked=false;
+const opt=(s,v)=>new Option(String(s),String(v)), fmt=v=>Array.isArray(v)?v.map(fmt).join(' , '):typeof v==='number'?String(+v.toFixed(3)):v;
+function options(){
+ const key=$('key').value.trim().toLowerCase(), cat=$('cat').value;
+ let a=menu.filter(([k,g,s])=>(!cat||g===cat)&&(!key||(String(k).padStart(3,'0')+' '+s).toLowerCase().includes(key)));
+ $('proj').replaceChildren(...a.map(([k,g,s,n])=>opt(String(k).padStart(3,'0')+'　'+s+'　· '+n+' 页',k)));
+}
+function select(target){
+ const [no,page]=String(target||'1').split('/');$('cat').value='';$('key').value='';options();
+ if(menu.some(x=>x[0]===+no))$('proj').value=+no;
+ load(page);
+}
+let wanted;
+function load(page){
+ num=+$('proj').value;pages=[];wanted=page;svg.replaceChildren();$('pg').replaceChildren();$('tip').textContent='';$('detail').textContent='';$('more').textContent='';
+ let ent=menu.find(x=>x[0]===num);$('card').removeAttribute('href');
+ if(!ent){$('status').textContent='未找到可读工程';return}
+ $('card').href=ent[4];$('status').textContent='读取本地文件…';
+ let script=document.createElement('script');script.src='图册数据/'+String(num).padStart(3,'0')+'.js';script.charset='utf-8';
+ script.onerror=()=>{$('status').textContent='未能加载，请保留同目录下的图册数据'};script.onload=()=>script.remove();document.head.append(script);
+}
+window.setProject=([k,p])=>{
+ if(k!==num)return;
+ pages=p;$('pg').replaceChildren(...p.map(x=>opt(x.code+'　'+(x.title||''),x.code)));
+ if(p.some(x=>x.code===wanted))$('pg').value=wanted;
+ reset();
+}
+function reset(){zoom=1;full=false;$('find').value='';stage.scrollTo(0,0);draw()}
+function size(){svg.style.width=zoom*100+'%';svg.style.height=zoom*100+'%'}
+function draw(){
+ const p=pages[$('pg').selectedIndex];svg.replaceChildren();locked=false;size();
+ if(!p){$('status').textContent='无原理图页';return}
+ const all=full||!p.paper;let b=(all?p.area:p.paper)||[0,0,1000,800];const width=Math.max(b[2]-b[0],20),height=Math.max(b[3]-b[1],20),m=Math.max(width,height)*.015;
+ svg.setAttribute('viewBox',[b[0]-m,b[1]-m,width+2*m,height+2*m].join(' '));
+ const key=$('find').value.trim().toUpperCase(),hit=s=>key&&String(s).toUpperCase()===key;
+ const wires=new Set(p.labels.filter(a=>hit(a[0])).map(a=>a[1]));let found=0;
+ const g=document.createDocumentFragment(),warm='#c74724',blue='#185780',green='#0b8269';
+ function obj(tag,props,info,str){
+  let e=document.createElementNS(svg.namespaceURI,tag);
+  for(let a in props)e.setAttribute(a,props[a]);if(info)e.dataset.info=info;if(str!==undefined)e.textContent=str;g.append(e);return e
+ }
+ function box(r,stroke,fill,sw,info){if(!r)return;return obj('rect',{x:r[0],y:r[1],width:r[2]-r[0],height:r[3]-r[1],fill,stroke,'stroke-width':sw},info)}
+ function tx(x,y,s,fs,col,info,anc='start'){return obj('text',{x,y,'font-size':fs,'fill':col,'text-anchor':anc,'font-family':'Microsoft YaHei, Arial, sans-serif'},info,s)}
+ function dot(x,y,r,color,info){obj('circle',{cx:x,cy:y,r,fill:color},info)}
+ box(p.paper,'#485e71','#fbfcfe',1.3,'内框　'+fmt(p.paper));box(p.stamp,'#cca764','#f9ecd4',.8,'图签候选　'+fmt(p.stamp));
+ if(p.stamp)tx(p.stamp[0]+8,p.stamp[1]+16,'图签预留',11,'#956128');
+ if($('z').checked)for(let [k,r,kind,count]of p.zones){
+ let main=kind==='ZONE';box(r,main?'#468d91':'#a9b3bf',main?'#2e9a9209':'none',1,'框行 '+k+'　'+kind+'　'+fmt(r)+'　'+count+' 个锚点');
+ }
+ if($('w').checked)for(let [k,id,x,y,u,v]of p.lines){let h=wires.has(id);
+ obj('line',{x1:x,y1:y,x2:u,y2:v,stroke:h?warm:green,'stroke-width':h?2.4:.85},'线行 '+k+'　'+id+'　'+fmt([x,y])+' → '+fmt([u,v]))}
+ for(let [ref,id,x,y,r,k,part,attrs,pins]of p.parts){
+  let h=hit(ref)||hit(id),s=ref+'　行 '+k+'　'+id+'　'+part+'　锚点 '+fmt([x,y])+'　库本体 '+(r?fmt(r):'UNKNOWN');if(h)found++;
+  if(h||$('c').checked){
+   if(r)box(r,h?warm:blue,h?'#ffe1c4':'#e1eef8',h?2:0.65,s);else dot(x,y,1.8,blue,s);
+   let cx=r?(r[0]+r[2])/2:x,cy=r?(r[1]+r[3])/2:y;
+   tx(cx,cy+2.1,ref,h?10:6.7,h?warm:blue,s,'middle');
+  }
+  if(h||$('u').checked){
+   for(let [no,px,py]of pins)dot(px,py,1.5,h?warm:'#394464',ref+' 脚 '+no+'　'+fmt([px,py])+'　'+id);
+   for(let [a,u,v]of attrs)dot(u,v,1.45,'#9a5eac',ref+' '+a+' 文字锚点　'+fmt([u,v]));
+  }
+ }
+ if($('t').checked)for(let [k,s,x,y,f]of p.notes)tx(x,y,s.split(/\r?\n/)[0].slice(0,72),Math.min(25,(f||10)*.82),'#293d50','原文行 '+k+'　'+fmt([x,y])+'　'+s.slice(0,380));
+ for(let [s,id,k,x,y,a] of p.labels){
+  let h=hit(s);if(h)found++;
+  if(h||$('n').checked)tx(x,y-2,s,h?10:6.5,h?warm:'#73498d','网名行 '+k+'　'+s+'　'+id+'　'+fmt([x,y])).setAttribute('transform','rotate('+(-(a||0))+' '+x+' '+y+')')
+ }
+ for(let [s,x,y,k]of p.flags){let h=hit(s);if(h)found++;
+  if(h||$('n').checked)tx(x,y,s,h?9:6,h?warm:'#92723d','标记候选行 '+k+'　'+s+'　'+fmt([x,y]),'middle')}
+ svg.append(g);$('status').textContent=p.code+' · '+p.form+'　'+p.parts.length+' 件　'+p.lines.length+' 段'+(key?'　命中 '+found:'');
+ $('home').textContent=full?'回内框':'原幅';$('all').textContent=full?'只看内框':'含图外';
+ $('more').textContent=(p.board||'未定板组')+' · '+(p.paper?all?'全图':'内框':'未知内框')+' · '+Math.round(100*zoom)+'%';
+ $('tip').textContent=p.tip;$('detail').textContent='悬停或点击对象查看原始行号和坐标　·　＋ 放大后可滚动查细节';
+}
+function mag(a){
+ let before=zoom,x=(stage.scrollLeft+stage.clientWidth/2)/before,y=(stage.scrollTop+stage.clientHeight/2)/before;
+ zoom=Math.max(1,Math.min(12,zoom*a));size();stage.scrollTo(x*zoom-stage.clientWidth/2,y*zoom-stage.clientHeight/2);
+ $('more').textContent=$('more').textContent.replace(/\d+%$/,Math.round(100*zoom)+'%')
+}
+$('cat').onchange=$('key').oninput=()=>{options();load()};
+$('proj').onchange=()=>load();$('pg').onchange=reset;
+for(let id of ['z','w','c','t','n','u'])$(id).onchange=draw;
+$('find').oninput=draw;$('home').onclick=()=>{zoom=1;full=false;draw()};$('in').onclick=()=>mag(1.5);$('out').onclick=()=>mag(1/1.5);
+$('all').onclick=()=>{full=!full;zoom=1;draw()};
+svg.onpointerover=e=>{if(!locked&&e.target.dataset.info)$('detail').textContent=e.target.dataset.info};
+svg.onclick=e=>{locked=!!e.target.dataset.info&&e.target.tagName!=='svg'&&!locked;$('detail').textContent=(locked?'已锁定　':'')+(e.target.dataset.info||'选择对象查原行')};
+$('cat').add(opt('全部分类',''));for(let k of new Set(menu.map(a=>a[1])))$('cat').add(opt(k,k));
+for(let btn of document.querySelectorAll('[data-go]'))btn.onclick=()=>select(btn.dataset.go);
+window.onhashchange=()=>select(location.hash.slice(1));select(location.hash.slice(1));
+</script></html>

@@ -5,6 +5,8 @@ description: 核对 GPIO、UART、I²C、低速 SPI、CAN、RS485 和 ADC 外围
 
 # 低速外围连接
 
+涉及原理图先读[原理图统一执行](../原理图统一执行.md)。每个连接器从观察面标记 1 脚，逐针列本端物理脚、方向、电平域、返回端、线束对端和终端器件。整组成行，电源与地用符号。先看相邻两行是否错位，再核首尾、缺针与镜像。不要把对端 TX 直接当成本端同名 TX。
+
 先读[项目执行约定](../执行约定.md)。嘉立创操作先执行 [JLC 前检](../jlc-eda-rules/SKILL.md)。
 
 有实物线束或板间连接先做[线束逐针核对](references/线束逐针核对.md)，把板外映射也纳入验收。
@@ -15,3 +17,7 @@ description: 核对 GPIO、UART、I²C、低速 SPI、CAN、RS485 和 ADC 外围
 - I²C：统计板内外上拉并联等效值；按器件保证灌电流算最小上拉，按允许上升时间及总线电容算最大值。仅对一阶 RC 30% 至 70% 定义用 tr≈0.8473RC。上下限无交集时修改总线条件。
 - CAN / RS485：核实收发器和连接器引脚，按功能真值表比对极性，核对拓扑、总线两端、终端、偏置、使能、参考和保护。调用 [线对核查](../pcb-differential-length/SKILL.md)。
 - ADC：按最坏分压与偏差查满量程、输入钳位、源阻抗、采样建立时间和参考去耦；差分采样分别从被测件端点引出，避开功率路径。
+
+---
+
+[Annmlo](https://github.com/Annmlo/SchematicPCBlayoutSkill) · [`LicenseRef-Annmlo-NoResale-1.0`](../../LICENSE)
